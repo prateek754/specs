@@ -1,0 +1,138 @@
+<!DOCTYPE html> 
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Visualize Sound</title>\
+        <link rel="stylesheet" href="https://unpkg.com/mvp.css">
+    </head>
+    <body>
+    <style>
+        main {
+        text-align: center;
+        }
+        #waveform, #spectrogram {
+        margin: 0 auto;
+        text-align: left;
+        }
+    </style>
+    <main>
+        <h1 style="text-align: center;">Visualize Sound</h1>
+
+        <input type="file" id="file" accept=".wav,.mp3,.acc,.ogg,.flac"><br><br>
+        <button id="playBtn"> Play/Pause </button><br><br>
+        <button id="recordBtn">🎙️ Record </button> <br> 
+        <label for="palette">Spectrogram palette:
+            <select id="palette">
+                <option value="gray">Gray</option>
+                <option value="igray">Inverted gray</option>
+                <option value="roseus" selected>Roseus (color)</option>
+            </select>
+        </label>
+
+        <h3> Waveform (envelope) </h3>
+        <div id="waveform"></div><br><br>
+        <h3> Spectrogram </h3>
+        <div id="spectrogram"></div><br><br>
+    </main>
+
+
+        <script type="module"> 
+            import WaveSurfer from 'https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.esm.js';
+            import Spectrogram from 'https://unpkg.com/wavesurfer.js@7/dist/plugins/spectrogram.esm.js';
+            import TimelinePlugin from 'https://unpkg.com/wavesurfer.js@7/dist/plugins/timeline.esm.js';
+            import RecordPlugin from 'https://unpkg.com/wavesurfer.js@7/dist/plugins/record.esm.js';
+
+            const bottomTimeline = TimelinePlugin.create({
+                height: 10,
+                timeInterval: 0.1,
+                primaryLabelInterval:0.5,
+                style: {
+                    fontSize: '8px',
+                    color: '#6A3274',
+                },
+            })
+            // Create the core player. This alone draws the waveform (envelope).
+            const wavesurfer = WaveSurfer.create({
+                container: "#waveform",
+                waveColor: 'rgb(200, 0, 200)',
+                progressColor: 'rgb(100, 0, 100)',
+                sampleRate: 44100,
+                plugins: [bottomTimeline],
+            });
+
+            function refreshSpectrogram() {
+                if (spectrogram) spectrogram.destroy();
+                spectrogram = wavesurfer.registerPlugin(
+                Spectrogram.create({
+                    container: "#spectrogram",
+                    labels: true,
+                    height: 200, 
+                    scale: 'linear',
+                    frequencyMax: 12000,
+                    frequencyMin: 0, 
+                    fttSamples: 1024,
+                    gainDB: 23,
+                    rangeDB: 80,
+                    colorMap: document.querySelector('#palette').value // 'gray' | 'igray' | 'roseus'
+                })
+            );
+        }
+            let spectrogram;
+            wavesurfer.on('decode', refreshSpectrogram);
+            document.querySelector('#palette').addEventListener('change', refreshSpectrogram);
+
+            // let spectrogram;
+            // wavesurfer.on('decode', () => {
+            // if (spectrogram) spectrogram.destroy();
+            //     wavesurfer.registerPlugin(
+            //         Spectrogram.create({
+            //             container: "#spectrogram",
+            //             labels: true,
+            //             height: 200, 
+            //             scale: 'linear',
+            //             frequencyMax: 12000,
+            //             frequencyMin: 0, 
+            //             fttSamples: 1024,
+            //             gainDB: 23,
+            //             rangeDB: 80
+            //         })
+            //     );
+            // });
+            //play
+            document.querySelector("#playBtn").addEventListener('click', () => {
+                wavesurfer.playPause();
+            });
+            const record = wavesurfer.registerPlugin(
+                    RecordPlugin.create({
+                        renderRecordedAudio: false // don't let the plugin draw its own live view; we just want the final blob
+                    })
+            );
+            record.on('record-end', (blob) => {
+                 wavesurfer.loadBlob(blob);
+            });
+            document.querySelector('#recordBtn').addEventListener('click', async () => {
+                    if (record.isRecording()) {
+                        record.stopRecording();
+                        document.querySelector('#recordBtn').textContent = 'Record';
+                    } else {
+                        await record.startRecording(); // must fire from a real click — browsers block mic access otherwise
+                        document.querySelector('#recordBtn').textContent = 'Stop';
+                    }
+             });
+
+            //file picker
+            document.querySelector("#file").addEventListener('change', (e) => {
+                const file =e.target.files[0];
+                if (!file) return;
+                wavesurfer.loadBlob(file);
+            });
+
+        </script>
+
+
+
+
+    </body>
+
+</html>
