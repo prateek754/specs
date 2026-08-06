@@ -3,39 +3,67 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Visualize Sound</title>\
+        <title> 🎶 Visualize Sound 🎶</title>
+        <link rel="icon" type="image/png" href="favicon.png"/>
         <link rel="stylesheet" href="https://unpkg.com/mvp.css">
     </head>
     <body>
     <style>
+        :root {
+        --color-link: #fb6f92; 
+        }
         main {
         text-align: center;
+        justify-content: center;
         }
         #waveform, #spectrogram {
+        display: block;
         margin: 0 auto;
         text-align: left;
         }
+        .file-picker {
+        display: flex;  
+        align-items: center; 
+        gap: 12px;
+        justify-content: center;
+        }
+        .palette2 {
+        display: flex;
+        align-items: center; 
+        justify-content: center;
+        gap: 10px;
+        }
     </style>
     <main>
-        <h1 style="text-align: center;">Visualize Sound</h1>
-
-        <input type="file" id="file" accept=".wav,.mp3,.acc,.ogg,.flac"><br><br>
-        <button id="playBtn"> Play/Pause </button><br><br>
-        <button id="recordBtn">🎙️ Record </button> <br> 
-        <label for="palette">Spectrogram palette:
-            <select id="palette">
-                <option value="gray">Gray</option>
-                <option value="igray">Inverted gray</option>
-                <option value="roseus" selected>Roseus (color)</option>
-            </select>
-        </label>
+        <h1 style="text-align: center;"> 
+            <img src="wtsp.png" width="80"> 
+                Visualize Sound            
+            <img src="bcch.png" width="80">
+        </h1> <br><br>
+        <!-- <h1 style="text-align: center;">Visualize Sound</h1> <br><br> -->
+        <!-- <img src="art.png" style="position:absolute; left: 100px;; top: 100px; width:20vw; max-width:600px; min-width:80px""> -->
+        <div class="file-picker"> 
+            <label for="file">Choose a file:</label>
+            <input type="file" id="file" accept=".wav,.mp3,.acc,.ogg,.flac"><br><br>
+        </div>
+            <img src="music.png" style="width:20vw; max-width:400px; min-width:80px; display:block; margin:0 auto"> <br>   
+            <button id="playBtn"> Play/Pause </button><br>
+            <button id="recordBtn">🎙️ Record </button> <br> <br>
+     
+            <div class="palette2">
+                <label for="palette">Spectrogram palette: </label> <br>
+                    <select id="palette">
+                        <option value="gray">Gray</option>
+                        <option value="igray">Inverted gray</option>
+                        <option value="roseus" selected>Roseus (color)</option>
+                    </select>
+            </div>
 
         <h3> Waveform (envelope) </h3>
         <div id="waveform"></div><br><br>
         <h3> Spectrogram </h3>
         <div id="spectrogram"></div><br><br>
     </main>
-
 
         <script type="module"> 
             import WaveSurfer from 'https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.esm.js';
